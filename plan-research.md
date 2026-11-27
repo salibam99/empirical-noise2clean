@@ -97,6 +97,14 @@ LWR-like spectrum passes):
 - Shapes: discs and squares of many sizes (in mm, 0.1 mm/px), slightly tilted; strip
   groups whose spacing shrinks step by step (line-pair groups, like the PSI test
   pattern); a Siemens-star–like pattern; all tilted by small random angles.
+- **Siemens star** (`objects.py`: `siemens_star`, `real_star`). Real CROCUS star,
+  measured on 15 April 2026 (Eljen): 30 mm square plate, star disc 20 mm diameter,
+  centred, tilted ~4°; plate T ≈ 0.73, disc ≈ 0.84 = half open / half plate, so the
+  star is cut into the plate. **Spoke count not resolved** in any neutron image
+  (128 used as placeholder; user to provide the datasheet). Training: random stars,
+  16–128 spokes, radius 3–15 mm, optional plate, random material. Evaluation: the real
+  star replica; with many spokes the clean target is a grey disc, so it also tests
+  that the net does not invent spokes.
 - Object distance z: 0–8 cm, **weighted towards contact** (e.g. half the objects at
   z = 0, the rest uniform in 0–8 cm).
 

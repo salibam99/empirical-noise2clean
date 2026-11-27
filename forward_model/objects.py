@@ -22,6 +22,9 @@ MATERIALS = {
     "PE": (0.35, 0.10),      # hydrogenous: also slows/scatters fast neutrons
     "steel": (0.11, 0.03),
     "Al": (0.010, 0.008),
+    # absorber of the real Siemens star plate: 1 mm gives T ~ 0.73 (measured, 15 April,
+    # Eljen scintillator: plate 0.711 / open 0.971); thermal only, value fitted to that
+    "star_plate": (0.363, 0.0),
 }
 
 
@@ -68,6 +71,34 @@ class Scene:
         mask = (np.hypot(u, v) < r) & (np.cos(n_spokes * phi) > 0)
         self._add(mask, material, t_mm)
 
+    def siemens_star(self, cx, cy, r_out, n_spokes, material, t_mm, angle_deg=0.0,
+                     r_in=0.0, plate=None, plate_angle_deg=None):
+        """Siemens star: n_spokes absorbing spokes (50 % duty) between r_in and r_out.
+
+        plate: side length (px) of a square plate of the same absorber around the
+        star (the real star is cut into a plate: inside the disc the gaps are open).
+        Supersampled like every shape, so fine spokes near the centre get the right
+        partial coverage (they average to grey, as in a real image).
+        """
+        u, v = self._uv(cx, cy, angle_deg)
+        r = np.hypot(u, v)
+        phi = np.arctan2(v, u)
+        spokes = np.cos(n_spokes * phi) > 0
+        disc = r < r_out
+        absorber = disc & (r >= r_in) & spokes
+        if plate is not None:
+            pa = angle_deg if plate_angle_deg is None else plate_angle_deg
+            pu, pv = self._uv(cx, cy, pa)
+            in_plate = (np.abs(pu) < plate / 2) & (np.abs(pv) < plate / 2)
+            absorber = absorber | (in_plate & ~disc)
+        self._add(absorber, material, t_mm)
+
+    def real_star(self, cx, cy, n_spokes=128, angle_deg=4.0, t_mm=1.0):
+        """Replica of the CROCUS Siemens star as measured on 15 April 2026: 30 mm square
+        plate, star disc 20 mm diameter, centred, tilted ~4 deg. The spoke count is
+        NOT resolved in the neutron images: n_spokes is a placeholder until known."""
+        self.siemens_star(cx, cy, 99.5, n_spokes, "star_plate", t_mm, angle_deg, plate=303.0)
+
     def transmission(self):
         a_th = sum(MATERIALS[m][0] * t for m, t in self.thick.items()) if self.thick else 0
         a_f = sum(MATERIALS[m][1] * t for m, t in self.thick.items()) if self.thick else 0
@@ -108,10 +139,13 @@ def random_scene(rng, h=256, w=256):
         s.line_pairs(rng.uniform(0.3, 0.7) * w, rng.uniform(0.3, 0.7) * h, list(pitches), 3,
                      rng.uniform(30, 80), rng.uniform(-4, 4) + 90 * rng.integers(2), m, t)
         desc.append(f"line pairs {list(map(int, pitches))} px {m} {t:.2f}mm")
-    if rng.random() < 0.3:
-        m, t = pick(); r = rng.uniform(30, 70)
-        s.star(rng.uniform(0.3, 0.7) * w, rng.uniform(0.3, 0.7) * h, r, int(rng.integers(8, 20)), m, t,
-               rng.uniform(0, 30)); desc.append(f"star r={r:.0f}px {m} {t:.2f}mm")
+    if rng.random() < 0.4:
+        m, t = pick(); r = float(rng.uniform(30, 150))
+        n_sp = int(rng.choice([16, 24, 32, 48, 64, 96, 128]))
+        plate = float(rng.uniform(2.05, 3.2) * r) if rng.random() < 0.5 else None
+        s.siemens_star(rng.uniform(0.25, 0.75) * w, rng.uniform(0.25, 0.75) * h, r, n_sp, m, t,
+                       rng.uniform(-4, 4), r_in=float(rng.uniform(0, 0.1) * r), plate=plate)
+        desc.append(f"Siemens star r={r:.0f}px {n_sp} spokes {m} {t:.2f}mm" + (" on plate" if plate else ""))
     return s, desc
 
 
