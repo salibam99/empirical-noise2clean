@@ -5,8 +5,8 @@ taken from our own CROCUS radiographs, then train a supervised denoiser and test
 real neutron images. Background and baseline numbers are in
 `NEXT_synthetic_noise2clean.md`.
 
-Status (2026-11-27): Steps 1 (noise distributions) and 2 (forward model) done; all
-decisions for Step 3 taken (section 3). Next: Step 3, validation gate.
+Status (2026-11-28): Steps 1 (noise distributions), 2 (forward model) and 3 (validation
+gate, noise) done. Open: sample scatter in training (section 3). Next: Step 4.
 
 ## 1. Main risk (resolved): Option A is not possible as written
 
@@ -76,12 +76,18 @@ Code and results: `forward_model/` (README there).
 - Gammas bias the naive noisy normalization: T 0.12 → 0.186, 0.70 → 0.738, 1 → 1.027.
 - Speed: 0.2 s per 256² object+OB pair.
 
-### Step 3: validation gate (first objects)
+### Step 3: validation gate — noise passes (2026-11-27)
 
-Simulate the tilted Cd L/D sheet and PE-like steps with the measured geometry and
-compare to the real NI_03_07 images (`Cd_edge`, `PE_Steps`): variance vs T, noise power
-spectrum, histograms, edge profile. Also test the two-group transmission (below) on the
-PE steps. No object library and no training until this passes.
+Code and results: `validation/` (README there). Real reference T used as the object,
+same frames simulated, identical pipeline.
+
+- Noise of 10 × 60 s sums matches at every T level (Cd sheet: sd 18.7/18.4 ADU at
+  T 0.11, 28.7/28.4 at 0.70, 33.4/33.2 at 1.0, real/sim), incl. noise spectrum, gamma
+  tails and the gamma bias of the naive normalization (T 0.11 → 0.20 in both).
+- **Sample scatter halo** under strong absorbers (ε ≈ 4 %, λ ≈ 43 px): not seen in the
+  open beam, so it belongs to the sample. True T under Cd = 0.109 → F_FAST = 0.11.
+- Open: how to treat scatter in training (section 3); PE step thicknesses to test the
+  fast fraction; PE region with T ≈ 0.92 reads 1.3 % high in the simulation (small).
 
 ### Step 4: object library
 
@@ -89,10 +95,10 @@ Transmission from thickness × attenuation, in **two energy groups** (the 2 mm C
 plateaus at T ≈ 0.12: thermal neutrons are absorbed, the epithermal/fast part of the
 LWR-like spectrum passes):
 
-    T = (1 − f_fast)·exp(−Σ μ_th·t) + f_fast·exp(−Σ μ_fast·t),   f_fast ≈ 0.12
+    T = (1 − f_fast)·exp(−Σ μ_th·t) + f_fast·exp(−Σ μ_fast·t),   f_fast ≈ 0.11
 
-- Thermal absorbers (Cd-, B-, Gd-like): large μ_th, ~0 μ_fast → floor at ~0.12.
-- Hydrogenous (PE, water): also attenuate the fast group → can go below 0.12.
+- Thermal absorbers (Cd-, B-, Gd-like): large μ_th, ~0 μ_fast → floor at ~0.11.
+- Hydrogenous (PE, water): also attenuate the fast group → can go below 0.11.
 - Weak absorbers (Al): small μ in both.
 - Shapes: discs and squares of many sizes (in mm, 0.1 mm/px), slightly tilted; strip
   groups whose spacing shrinks step by step (line-pair groups, like the PSI test
@@ -165,7 +171,8 @@ T = (obj − DC)/(OB − DC); compare with the clean T and with the noisy normal
 | Position | Far (NI_03_07) first; close later as a test of generalisation | decided |
 | Object distance z | 0–8 cm, weighted towards z = 0 | decided |
 | Intrinsic resolution | As measured: splash PSF + ~1 px extra blur at contact | decided |
-| Lowest T | Two-group model, f_fast ≈ 0.12 (thermal absorbers floor at ~0.12); check on PE steps in Step 3 | decided, to verify |
+| Lowest T | Two-group model, f_fast ≈ 0.11 (true T under Cd after removing the scatter halo) | decided; PE thicknesses needed to verify |
+| Sample scatter (smooth halo near absorbers) | Recommend: in both noisy and clean (it is signal), as a random mild halo in training; scatter correction out of scope | **open** |
 | Baseline for comparison | Both: naive sum (gammas in) and the median-over-frames pipeline | decided |
 | Pixel gain pattern (~1.3 %) | Noisy image only; cancels in the normalization | decided (default) |
 | Reader and manifest | Own small loader (`common.py`) | decided |
@@ -173,5 +180,5 @@ T = (obj − DC)/(OB − DC); compare with the clean T and with the noisy normal
 
 ## 4. Next action
 
-Step 3: validation gate on the real tilted Cd sheet and PE steps (NI_03_07), including
-the two-group transmission check.
+Decide on sample scatter in training; then Step 4: object library with real
+attenuation values (Siemens star datasheet and PE thicknesses if available).

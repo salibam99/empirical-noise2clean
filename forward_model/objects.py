@@ -7,13 +7,14 @@ groups (thermal + epithermal/fast):
 
     T = (1 - F_FAST) exp(-sum mu_th t) + F_FAST exp(-sum mu_fast t)
 
-F_FAST = 0.12 from the 2 mm Cd sheet plateau. Attenuation coefficients below are
+F_FAST = 0.11: true T under the 2 mm Cd sheet after separating the sample-scatter
+halo (Step 3, validation/README.md); the raw plateau reads 0.105-0.133. Attenuation coefficients below are
 rough, for illustration only (to be refined in Step 4).
 """
 import numpy as np
 
 SS = 4
-F_FAST = 0.12
+F_FAST = 0.11
 # (mu_thermal, mu_fast) in 1/mm, illustrative
 MATERIALS = {
     "Cd": (11.0, 0.0),       # 2 mm -> thermal fully absorbed
@@ -24,7 +25,7 @@ MATERIALS = {
     "Al": (0.010, 0.008),
     # absorber of the real Siemens star plate: 1 mm gives T ~ 0.73 (measured, 15 April,
     # Eljen scintillator: plate 0.711 / open 0.971); thermal only, value fitted to that
-    "star_plate": (0.363, 0.0),
+    "star_plate": (0.358, 0.0),
 }
 
 
