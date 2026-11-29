@@ -26,6 +26,9 @@ MATERIALS = {
     # absorber of the real Siemens star plate: 1 mm gives T ~ 0.73 (measured, 15 April,
     # Eljen scintillator: plate 0.711 / open 0.971); thermal only, value fitted to that
     "star_plate": (0.358, 0.0),
+    # water, illustrative (absorption + removal by scattering; the scattered part that
+    # reaches the detector is added separately as a halo, see training/make_dataset.py)
+    "water": (0.30, 0.08),
 }
 
 
@@ -120,7 +123,8 @@ def random_scene(rng, h=256, w=256):
     desc = []
     mats = list(MATERIALS)
     t_range = {"Cd": (0.5, 2.0), "B4C": (0.2, 1.0), "Gd": (0.02, 0.1), "PE": (0.5, 8.0),
-               "steel": (2.0, 15.0), "Al": (5.0, 40.0)}
+               "steel": (2.0, 15.0), "Al": (5.0, 40.0),
+               "star_plate": (0.2, 2.0), "water": (1.0, 8.0)}
 
     def pick():
         m = mats[rng.integers(len(mats))]

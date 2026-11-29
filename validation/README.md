@@ -45,3 +45,12 @@ F_FAST = 0.11 (`objects.py`).
 
 - Edge widths are calibrated on the same Cd sheet (Step 2); no independent edge test.
 - The fast fraction (two-group model) needs known PE step thicknesses.
+
+## Water step wedges: sample scatter (`scatter_water.py`)
+
+Water cells in an Al casing, on the scintillator (z = 0), 60 × 60 s. Halo outside the
+cells (T up to 1.10–1.13, ~150 px), dome inside the uniform cell (0.68 at the walls,
+0.84 centre). One kernel fits both: fraction a ≈ 1.0 of the removed signal spread over
+~77 px (exponential) / a point scatterer ~1 cm from the scintillator; without scatter
+the cell would read T ≈ 0.60 instead of 0.78. Cell thicknesses unknown, so absorption
+and scattering cannot be separated yet. Figures in `report/images/scatter/`.

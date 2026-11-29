@@ -5,8 +5,9 @@ taken from our own CROCUS radiographs, then train a supervised denoiser and test
 real neutron images. Background and baseline numbers are in
 `NEXT_synthetic_noise2clean.md`.
 
-Status (2026-11-28): Steps 1 (noise distributions), 2 (forward model) and 3 (validation
-gate, noise) done. Open: sample scatter in training (section 3). Next: Step 4.
+Status (2026-11-29): first full run of Steps 1–6 done; results, figures and the list
+of issues in `report/report.md`. Next: iterate on the issues there (fine structure,
+textured objects, 10-frame input, R6 head-to-head).
 
 ## 1. Main risk (resolved): Option A is not possible as written
 
@@ -172,7 +173,7 @@ T = (obj − DC)/(OB − DC); compare with the clean T and with the noisy normal
 | Object distance z | 0–8 cm, weighted towards z = 0 | decided |
 | Intrinsic resolution | As measured: splash PSF + ~1 px extra blur at contact | decided |
 | Lowest T | Two-group model, f_fast ≈ 0.11 (true T under Cd after removing the scatter halo) | decided; PE thicknesses needed to verify |
-| Sample scatter (smooth halo near absorbers) | Recommend: in both noisy and clean (it is signal), as a random mild halo in training; scatter correction out of scope | **open** |
+| Sample scatter (smooth halo near absorbers) | Random mild halo in both noisy and clean (signal); physical scatter model later, after the second-distance water measurement (user) | decided for now |
 | Baseline for comparison | Both: naive sum (gammas in) and the median-over-frames pipeline | decided |
 | Pixel gain pattern (~1.3 %) | Noisy image only; cancels in the normalization | decided (default) |
 | Reader and manifest | Own small loader (`common.py`) | decided |
@@ -180,5 +181,5 @@ T = (obj − DC)/(OB − DC); compare with the clean T and with the noisy normal
 
 ## 4. Next action
 
-Decide on sample scatter in training; then Step 4: object library with real
-attenuation values (Siemens star datasheet and PE thicknesses if available).
+See `report/report.md`, section 7 (issues and ways to improve). Waiting for: PE step
+thicknesses, water cell thicknesses / second distance, Siemens star datasheet.
